@@ -1,0 +1,931 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #160d13;
+      --card: #24151f;
+      --gold: #d8b477;
+      --cream: #fff1dd;
+      --muted: #bca9b2;
+      --border: rgba(216,180,119,.2);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'Cairo', sans-serif;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea { font: inherit; }
+
+    button { cursor: pointer; }
+
+    .container {
+      width: min(100% - 32px, 850px);
+      margin: auto;
+    }
+
+    .gold { color: var(--gold); }
+
+    .section {
+      padding: 75px 0;
+      text-align: center;
+    }
+
+    .section-title {
+      font-family: 'Amiri', serif;
+      font-size: clamp(29px, 7vw, 43px);
+      color: var(--gold);
+      margin: 0 0 12px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 30px;
+    }
+
+    /* Opening */
+
+    #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background:
+        radial-gradient(ellipse at center, #422032, #160d13 75%);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 20px;
+      transition: opacity .8s, visibility .8s;
+    }
+
+    #intro.closed {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-content {
+      animation: appear 1.5s ease both;
+    }
+
+    .intro-small {
+      color: var(--gold);
+      letter-spacing: 3px;
+      font-size: 12px;
+    }
+
+    .intro-names {
+      font-family: 'Amiri', serif;
+      font-size: clamp(48px, 12vw, 85px);
+      line-height: 1.5;
+      margin: 15px 0;
+      color: var(--cream);
+    }
+
+    .intro-heart {
+      color: var(--gold);
+      animation: pulse 1.8s infinite;
+    }
+
+    .open-btn, .submit-btn {
+      border: 0;
+      background: linear-gradient(135deg, #efd29c, #bd9051);
+      color: #25141b;
+      padding: 13px 30px;
+      border-radius: 50px;
+      font-weight: 800;
+      box-shadow: 0 5px 25px #d8b47730;
+    }
+
+    /* Hero */
+
+    .hero {
+      min-height: 90svh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 35%, #49253a 0%, #160d13 70%);
+    }
+
+    .hero-content {
+      padding: 90px 15px 65px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-label {
+      color: var(--gold);
+      letter-spacing: 2px;
+      font-size: 12px;
+    }
+
+    .hero h1 {
+      font-family: 'Amiri', serif;
+      font-size: clamp(55px, 13vw, 100px);
+      font-weight: 700;
+      margin: 15px 0;
+      line-height: 1.4;
+    }
+
+    .hero-date {
+      color: var(--gold);
+      font-size: 18px;
+    }
+
+    .hero-line {
+      width: 100px;
+      height: 1px;
+      background: var(--gold);
+      margin: 25px auto;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .floating {
+      position: absolute;
+      color: #d8b47725;
+      font-size: 35px;
+      animation: float 7s ease-in-out infinite;
+    }
+
+    /* Countdown */
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 550px;
+      margin: 30px auto 0;
+    }
+
+    .time-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 16px 5px;
+      border-radius: 15px;
+    }
+
+    .time-box strong {
+      display: block;
+      font-size: clamp(22px, 6vw, 34px);
+      color: var(--gold);
+      direction: ltr;
+    }
+
+    .time-box span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Event details */
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+    }
+
+    .detail-card {
+      padding: 22px 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 17px;
+    }
+
+    .detail-icon {
+      font-size: 26px;
+      margin-bottom: 8px;
+    }
+
+    .detail-card h3 {
+      color: var(--gold);
+      font-size: 15px;
+      margin: 5px 0;
+    }
+
+    .detail-card p {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0;
+    }
+
+    /* Map */
+
+    .map-wrap {
+      overflow: hidden;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .map-wrap iframe {
+      width: 100%;
+      height: 300px;
+      border: 0;
+      display: block;
+    }
+
+    .map-address {
+      padding: 17px;
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Form */
+
+    .guest-form {
+      background: var(--card);
+      padding: 23px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      text-align: right;
+    }
+
+    .field { margin-bottom: 17px; }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--gold);
+      font-size: 13px;
+    }
+
+    .field input, .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #170e15;
+      color: white;
+      border-radius: 10px;
+      padding: 12px;
+      outline: none;
+      min-width: 0;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .field input:focus, .field textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .attendance-options {
+      display: grid;
+      gap: 9px;
+    }
+
+    .attendance-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #170e15;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .attendance-option input {
+      accent-color: var(--gold);
+      width: 17px;
+      height: 17px;
+    }
+
+    .upload-box {
+      border: 1px dashed var(--gold);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .upload-box input { max-width: 100%; }
+
+    #previews {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    #previews img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .submit-btn:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    #status {
+      text-align: center;
+      font-size: 13px;
+      margin-top: 12px;
+      color: var(--gold);
+    }
+
+    /* Guestbook */
+
+    .guest-list {
+      display: grid;
+      gap: 13px;
+      text-align: right;
+    }
+
+    .guest-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 17px;
+      border-radius: 15px;
+      overflow: hidden;
+    }
+
+    .guest-name {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .guest-message {
+      color: var(--cream);
+      font-size: 14px;
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .guest-attendance {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .guest-photos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .guest-photos img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #170e15;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 25px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 35px 10px;
+      color: var(--muted);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .music-control {
+      position: fixed;
+      bottom: 15px;
+      left: 15px;
+      z-index: 10;
+      background: var(--gold);
+      color: #24151f;
+      border: 0;
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      font-size: 19px;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      50% { transform: scale(1.2); }
+    }
+
+    @keyframes float {
+      50% { transform: translateY(-25px) rotate(15deg); }
+    }
+
+    @media (max-width: 380px) {
+      .container { width: calc(100% - 24px); }
+      .section { padding: 55px 0; }
+      .details-grid { gap: 8px; }
+      .detail-card { padding: 16px 7px; }
+      .guest-form { padding: 15px; }
+      .countdown { gap: 6px; }
+      .time-box { padding: 12px 3px; }
+      .map-wrap iframe { height: 230px; }
+      .guest-photos img { height: 115px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="intro">
+    <div class="intro-content">
+      <div class="intro-small">YOU ARE INVITED TO</div>
+      <div class="intro-names">
+        أحمد <span class="intro-heart">♥</span> ندى
+      </div>
+      <p>بكل الحب، يسعدنا مشاركتكم أجمل لحظاتنا</p>
+      <br>
+      <button class="open-btn" onclick="openInvitation()">
+        افتح دعوتك ♥
+      </button>
+    </div>
+  </div>
+
+  <audio id="music" loop preload="none"></audio>
+
+  <button class="music-control" id="musicBtn"
+    onclick="toggleMusic()" aria-label="تشغيل أو إيقاف الموسيقى">
+    ♪
+  </button>
+
+  <header class="hero">
+    <span class="floating" style="top:15%;right:10%">✦</span>
+    <span class="floating" style="top:35%;left:8%">♥</span>
+    <span class="floating" style="bottom:15%;right:15%">✧</span>
+
+    <div class="hero-content container">
+      <div class="hero-label">بِسْمِ الْمَوَدَّةِ وَالْمَحَبَّةِ</div>
+      <h1>أحمد <span class="gold">♥</span> ندى</h1>
+      <div class="hero-line"></div>
+      <div class="hero-date" id="eventDate"></div>
+      <p>حكاية جديدة تبدأ، ونتمنى أن تكونوا جزءاً منها</p>
+      <p class="gold">يسعدنا حضوركم ومشاركتكم فرحتنا</p>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="section container">
+      <h2 class="section-title">الوقت المتبقي ♥</h2>
+      <p class="section-sub">كل لحظة تقربنا من يومنا الجميل</p>
+
+      <div class="countdown" id="countdown">
+        <div class="time-box"><strong>--</strong><span>يوم</span></div>
+        <div class="time-box"><strong>--</strong><span>ساعة</span></div>
+        <div class="time-box"><strong>--</strong><span>دقيقة</span></div>
+        <div class="time-box"><strong>--</strong><span>ثانية</span></div>
+      </div>
+    </section>
+
+    <section class="section container">
+      <h2 class="section-title">تفاصيل يومنا</h2>
+      <p class="section-sub">كل التفاصيل التي تحتاجون معرفتها</p>
+
+      <div class="details-grid">
+        <div class="detail-card">
+          <div class="detail-icon">📅</div>
+          <h3>التاريخ</h3>
+          <p>الجمعة 15 يناير 2027</p>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-icon">📸</div>
+          <h3>التصوير</h3>
+          <p>6:00 مساءً</p>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-icon">💍</div>
+          <h3>بداية الحفلة</h3>
+          <p>7:00 مساءً</p>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-icon">🎉</div>
+          <h3>نهاية الحفلة</h3>
+          <p>11:00 مساءً</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container">
+      <h2 class="section-title">مكان الحفلة</h2>
+      <p class="section-sub">مستنيينكم تنورونا</p>
+
+      <div class="map-wrap">
+        <iframe
+          title="موقع الحفلة"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          src="https://maps.google.com/maps?q=محطة%20مترو%20الخلفاوي%20شبرا%20مصر&t=&z=15&ie=UTF8&iwloc=&output=embed">
+        </iframe>
+
+        <div class="map-address">
+          📍 شبرا مصر - محطة مترو الخلفاوي - عمارة 7
+          <br><br>
+          <a target="_blank" rel="noopener"
+             style="color:var(--gold)"
+             href="https://www.google.com/maps/search/?api=1&query=محطة+مترو+الخلفاوي+شبرا+مصر">
+             افتح الاتجاهات على Google Maps ←
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container">
+      <h2 class="section-title">سيب لنا ذكرى جميلة ♥</h2>
+      <p class="section-sub">
+        شاركنا فرحتنا بكلمة حلوة أو صورة تفضل ذكرى بينا
+      </p>
+
+      <form class="guest-form" id="guestForm"
+        onsubmit="sendGuest(event)">
+
+        <div class="field">
+          <label for="guestName">اسمك إيه؟</label>
+          <input id="guestName" maxlength="80"
+            placeholder="اكتب اسمك هنا..." required>
+        </div>
+
+        <div class="field">
+          <label for="guestMessage">كلمة لأحمد وندى ❤️</label>
+          <textarea id="guestMessage" maxlength="500"
+            placeholder="اكتب تهنئتك أو كلمة من قلبك..."
+            required></textarea>
+        </div>
+
+        <div class="field">
+          <label>هتشرفونا في الحفلة؟</label>
+
+          <div class="attendance-options">
+            <label class="attendance-option">
+              <input type="radio" name="attendance"
+                value="جاي 100%" required>
+              جاي 100% ❤️
+            </label>
+
+            <label class="attendance-option">
+              <input type="radio" name="attendance"
+                value="هحاول أجي">
+              هحاول أجي 😊
+            </label>
+
+            <label class="attendance-option">
+              <input type="radio" name="attendance"
+                value="للأسف مش هقدر أجي">
+              للأسف مش هقدر أجي
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="photos">ارفع صور معانا (صورتين بحد أقصى)</label>
+
+          <div class="upload-box">
+            <p>📷 اختار صورة أو صورتين من جهازك</p>
+            <input type="file" id="photos"
+              accept="image/jpeg,image/png,image/webp"
+              multiple>
+            <div id="previews"></div>
+            <p>يتم تصغير الصور قبل رفعها لتوفير الوقت.</p>
+          </div>
+        </div>
+
+        <button class="submit-btn" id="submitBtn" type="submit">
+          إرسال التهنئة ❤️
+        </button>
+
+        <div id="status" role="status"></div>
+      </form>
+    </section>
+
+    <section class="section container">
+      <h2 class="section-title">كلمات من أحبابنا</h2>
+      <p class="section-sub">كل كلمة منكم بتسعدنا</p>
+      <div class="guest-list" id="guestList">
+        <div class="empty">جاري تحميل التهاني...</div>
+      </div>
+    </section>
+
+    <section class="section container">
+      <h2 class="section-title">ذكرياتنا معاكم 📸</h2>
+      <p class="section-sub">صور شاركها أصحابنا في يومنا</p>
+      <div class="guest-list" id="photoGallery"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    أحمد ♥ ندى
+    <br>
+    صُنعت هذه اللحظات بالحب
+  </footer>
+
+<script>
+  let appData = null;
+  let selectedFiles = [];
+
+  const $ = id => document.getElementById(id);
+
+  function openInvitation() {
+    $('intro').classList.add('closed');
+    if (appData?.musicUrl) {
+      $('music').src = appData.musicUrl;
+      $('music').play().then(() => {
+        $('musicBtn').textContent = '♫';
+      }).catch(() => {});
+    }
+  }
+
+  function toggleMusic() {
+    const music = $('music');
+
+    if (!music.src && appData?.musicUrl) {
+      music.src = appData.musicUrl;
+    }
+
+    if (music.paused) {
+      music.play().then(() => {
+        $('musicBtn').textContent = '♫';
+      }).catch(() => {
+        $('status').textContent = 'تعذر تشغيل الموسيقى.';
+      });
+    } else {
+      music.pause();
+      $('musicBtn').textContent = '♪';
+    }
+  }
+
+  function startCountdown(date) {
+    const target = new Date(date).getTime();
+
+    function update() {
+      const diff = target - Date.now();
+
+      if (diff <= 0) {
+        $('countdown').innerHTML =
+          '<div class="time-box" style="grid-column:1/-1">' +
+          '<strong>بدأ يومنا الجميل ❤️</strong></div>';
+        return;
+      }
+
+      const values = [
+        Math.floor(diff / 86400000),
+        Math.floor(diff / 3600000) % 24,
+        Math.floor(diff / 60000) % 60,
+        Math.floor(diff / 1000) % 60
+      ];
+
+      $('countdown').innerHTML = values.map((v, i) =>
+        `<div class="time-box">
+          <strong>${v}</strong>
+          <span>${['يوم','ساعة','دقيقة','ثانية'][i]}</span>
+        </div>`
+      ).join('');
+    }
+
+    update();
+    setInterval(update, 1000);
+  }
+
+  function renderGuests(guests) {
+    const list = $('guestList');
+    const gallery = $('photoGallery');
+
+    list.innerHTML = '';
+    gallery.innerHTML = '';
+
+    if (!guests.length) {
+      list.innerHTML =
+        '<div class="empty">لسه مستنيين أول تهنئة ❤️</div>';
+      return;
+    }
+
+    guests.forEach(g => {
+      const card = document.createElement('article');
+      card.className = 'guest-card';
+
+      const name = document.createElement('div');
+      name.className = 'guest-name';
+      name.textContent = '❤️ ' + g.name;
+
+      const message = document.createElement('div');
+      message.className = 'guest-message';
+      message.textContent = g.message;
+
+      const attendance = document.createElement('div');
+      attendance.className = 'guest-attendance';
+      attendance.textContent = 'الحضور: ' + g.attendance;
+
+      card.append(name, message, attendance);
+      list.appendChild(card);
+
+      [g.image1, g.image2].filter(Boolean).forEach(url => {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = 'صورة شاركها ' + g.name;
+        img.loading = 'lazy';
+
+        const photo = document.createElement('article');
+        photo.className = 'guest-card';
+        photo.appendChild(img);
+
+        const label = document.createElement('div');
+        label.className = 'guest-name';
+        label.textContent = 'من ذكريات ' + g.name;
+        photo.appendChild(label);
+
+        gallery.appendChild(photo);
+      });
+    });
+  }
+
+  $('photos').addEventListener('change', event => {
+    const files = [...event.target.files];
+
+    if (files.length > 2) {
+      $('status').textContent = 'اختار صورتين فقط بحد أقصى.';
+      event.target.value = '';
+      selectedFiles = [];
+      $('previews').innerHTML = '';
+      return;
+    }
+
+    selectedFiles = files;
+    $('previews').innerHTML = '';
+
+    files.forEach(file => {
+      if (!file.type.startsWith('image/')) return;
+
+      const img = document.createElement('img');
+      img.alt = 'معاينة الصورة';
+      img.src = URL.createObjectURL(file);
+      $('previews').appendChild(img);
+    });
+  });
+
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        const img = new Image();
+
+        img.onload = () => {
+          const max = 1400;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          resolve({
+            mimeType: 'image/jpeg',
+            base64: canvas.toDataURL('image/jpeg', .78).split(',')[1]
+          });
+        };
+
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function sendGuest(event) {
+    event.preventDefault();
+
+    const btn = $('submitBtn');
+    const status = $('status');
+
+    const attendance = document.querySelector(
+      'input[name="attendance"]:checked'
+    );
+
+    if (!attendance) {
+      status.textContent = 'اختار حالة الحضور أولاً.';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'جاري إرسال التهنئة...';
+    status.textContent = 'بنجهز بياناتك وصورك ❤️';
+
+    try {
+      const images = [];
+
+      for (const file of selectedFiles) {
+        images.push(await compressImage(file));
+      }
+
+      const data = {
+        name: $('guestName').value.trim(),
+        message: $('guestMessage').value.trim(),
+        attendance: attendance.value,
+        images: images
+      };
+
+      google.script.run
+        .withSuccessHandler(result => {
+          status.textContent = result.message;
+          $('guestForm').reset();
+          $('previews').innerHTML = '';
+          selectedFiles = [];
+          btn.disabled = false;
+          btn.textContent = 'إرسال التهنئة ❤️';
+          loadData();
+        })
+        .withFailureHandler(error => {
+          status.textContent = error.message || 'حصل خطأ، حاول مرة تانية.';
+          btn.disabled = false;
+          btn.textContent = 'إرسال التهنئة ❤️';
+        })
+        .submitGuest(data);
+
+    } catch (error) {
+      status.textContent = 'تعذر تجهيز الصور. حاول بصور أخرى.';
+      btn.disabled = false;
+      btn.textContent = 'إرسال التهنئة ❤️';
+    }
+  }
+
+  function loadData() {
+    google.script.run
+      .withSuccessHandler(data => {
+        appData = data;
+
+        $('eventDate').textContent =
+          new Date(data.event.date).toLocaleDateString('ar-EG', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          });
+
+        startCountdown(data.event.date);
+        renderGuests(data.guests || []);
+
+        if (data.musicUrl && $('music').src === '') {
+          $('music').src = data.musicUrl;
+        }
+      })
+      .withFailureHandler(error => {
+        $('guestList').textContent =
+          'تعذر تحميل البيانات. حاول تحديث الصفحة.';
+      })
+      .getAppData();
+  }
+
+  loadData();
+</script>
+
+</body>
+</html>
