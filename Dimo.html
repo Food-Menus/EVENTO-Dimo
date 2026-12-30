@@ -1,931 +1,785 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <base target="_top">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>خطوبة أحمد وندى</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #160d13;
-      --card: #24151f;
-      --gold: #d8b477;
-      --cream: #fff1dd;
-      --muted: #bca9b2;
-      --border: rgba(216,180,119,.2);
+      --bg: #0f1014;
+      --surface: rgba(255, 255, 255, 0.05);
+      --surface-border: rgba(212, 175, 55, 0.25);
+      --gold: #d4af37;
+      --gold-light: #f3dc8a;
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+      --radius: 16px;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Cairo', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
 
     body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--cream);
-      font-family: 'Cairo', sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(212, 175, 55, 0.08), transparent 40%),
+        var(--bg);
+      min-height: 100vh;
       overflow-x: hidden;
+      line-height: 1.6;
     }
 
-    button, input, textarea { font: inherit; }
-
-    button { cursor: pointer; }
-
-    .container {
-      width: min(100% - 32px, 850px);
-      margin: auto;
-    }
-
-    .gold { color: var(--gold); }
-
-    .section {
-      padding: 75px 0;
-      text-align: center;
-    }
-
-    .section-title {
-      font-family: 'Amiri', serif;
-      font-size: clamp(29px, 7vw, 43px);
-      color: var(--gold);
-      margin: 0 0 12px;
-    }
-
-    .section-sub {
-      color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 30px;
-    }
-
-    /* Opening */
-
-    #intro {
+    /* ===== شاشة الافتتاحية (Intro Overlay) ===== */
+    #intro-screen {
       position: fixed;
       inset: 0;
-      z-index: 100;
-      background:
-        radial-gradient(ellipse at center, #422032, #160d13 75%);
-      display: grid;
-      place-items: center;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #1b1c24 0%, #0a0a0d 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-align: center;
       padding: 20px;
-      transition: opacity .8s, visibility .8s;
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
     }
 
-    #intro.closed {
+    #intro-screen.hide {
       opacity: 0;
-      visibility: hidden;
+      transform: scale(1.06);
       pointer-events: none;
     }
 
-    .intro-content {
-      animation: appear 1.5s ease both;
+    .intro-ring {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin-bottom: 18px;
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.35);
+      animation: pulseGlow 2s infinite ease-in-out;
     }
 
-    .intro-small {
-      color: var(--gold);
-      letter-spacing: 3px;
-      font-size: 12px;
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(212, 175, 55, 0.25); }
+      50% { transform: scale(1.06); box-shadow: 0 0 40px rgba(212, 175, 55, 0.55); }
     }
 
-    .intro-names {
-      font-family: 'Amiri', serif;
-      font-size: clamp(48px, 12vw, 85px);
-      line-height: 1.5;
-      margin: 15px 0;
-      color: var(--cream);
-    }
-
-    .intro-heart {
-      color: var(--gold);
-      animation: pulse 1.8s infinite;
-    }
-
-    .open-btn, .submit-btn {
-      border: 0;
-      background: linear-gradient(135deg, #efd29c, #bd9051);
-      color: #25141b;
-      padding: 13px 30px;
-      border-radius: 50px;
+    .intro-title {
+      font-size: clamp(1.6rem, 6vw, 2.8rem);
       font-weight: 800;
-      box-shadow: 0 5px 25px #d8b47730;
-    }
-
-    /* Hero */
-
-    .hero {
-      min-height: 90svh;
-      display: grid;
-      place-items: center;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-      background:
-        radial-gradient(ellipse at 50% 35%, #49253a 0%, #160d13 70%);
-    }
-
-    .hero-content {
-      padding: 90px 15px 65px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .hero-label {
-      color: var(--gold);
-      letter-spacing: 2px;
-      font-size: 12px;
-    }
-
-    .hero h1 {
-      font-family: 'Amiri', serif;
-      font-size: clamp(55px, 13vw, 100px);
-      font-weight: 700;
-      margin: 15px 0;
-      line-height: 1.4;
-    }
-
-    .hero-date {
-      color: var(--gold);
-      font-size: 18px;
-    }
-
-    .hero-line {
-      width: 100px;
-      height: 1px;
-      background: var(--gold);
-      margin: 25px auto;
-    }
-
-    .hero p {
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .floating {
-      position: absolute;
-      color: #d8b47725;
-      font-size: 35px;
-      animation: float 7s ease-in-out infinite;
-    }
-
-    /* Countdown */
-
-    .countdown {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      max-width: 550px;
-      margin: 30px auto 0;
-    }
-
-    .time-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 16px 5px;
-      border-radius: 15px;
-    }
-
-    .time-box strong {
-      display: block;
-      font-size: clamp(22px, 6vw, 34px);
-      color: var(--gold);
-      direction: ltr;
-    }
-
-    .time-box span {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    /* Event details */
-
-    .details-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 13px;
-    }
-
-    .detail-card {
-      padding: 22px 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      border-radius: 17px;
-    }
-
-    .detail-icon {
-      font-size: 26px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
       margin-bottom: 8px;
     }
 
-    .detail-card h3 {
-      color: var(--gold);
-      font-size: 15px;
-      margin: 5px 0;
-    }
-
-    .detail-card p {
+    .intro-sub {
       color: var(--muted);
-      font-size: 13px;
-      margin: 0;
+      font-size: clamp(0.9rem, 3.5vw, 1.1rem);
+      margin-bottom: 28px;
     }
 
-    /* Map */
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #b58d1f);
+      color: #111;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(212, 175, 55, 0.3);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
 
-    .map-wrap {
+    .btn-gold:active { transform: scale(0.96); }
+    .btn-gold:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* ===== زر الصوت العائم ===== */
+    #audio-toggle {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 500;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--surface-border);
+      background: rgba(15, 16, 20, 0.85);
+      backdrop-filter: blur(8px);
+      color: var(--gold-light);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ===== الحاوية العامة ===== */
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px 80px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius);
+      padding: clamp(16px, 4vw, 28px);
+      margin-bottom: 18px;
+      backdrop-filter: blur(10px);
+    }
+
+    .section-title {
+      font-size: clamp(1.2rem, 4.5vw, 1.55rem);
+      font-weight: 800;
+      color: var(--gold-light);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ===== الهيرو ===== */
+    .hero {
+      text-align: center;
+      padding: clamp(28px, 6vw, 52px) 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid var(--surface-border);
+      color: var(--gold-light);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.85rem, 7vw, 3.2rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff, var(--gold-light), var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.25;
+    }
+
+    .hero .date-text {
+      color: var(--muted);
+      font-size: clamp(0.95rem, 3.5vw, 1.15rem);
+      margin-top: 6px;
+    }
+
+    /* ===== العداد التنازلي ===== */
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(6px, 2vw, 12px);
+      margin-top: 22px;
+    }
+
+    .cd-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      padding: clamp(10px, 2.5vw, 16px) 4px;
+    }
+
+    .cd-num {
+      font-size: clamp(1.25rem, 5.5vw, 2.1rem);
+      font-weight: 800;
+      color: var(--gold-light);
+      line-height: 1.1;
+    }
+
+    .cd-label {
+      font-size: clamp(0.68rem, 2.4vw, 0.85rem);
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ===== تفاصيل الحدث والجدول ===== */
+    .timeline {
+      display: grid;
+      gap: 10px;
+    }
+
+    .tl-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 12px;
+      border-radius: 12px;
+      border-right: 3px solid var(--gold);
+    }
+
+    .tl-time {
+      min-width: 72px;
+      font-weight: 800;
+      color: var(--gold-light);
+      font-size: 0.9rem;
+    }
+
+    .tl-text strong { display: block; font-size: 0.98rem; }
+    .tl-text span { color: var(--muted); font-size: 0.85rem; }
+
+    /* ===== الفورم ===== */
+    .form-group { margin-bottom: 14px; }
+    label.field-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      color: var(--gold-light);
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--gold);
+    }
+
+    textarea { min-height: 85px; resize: vertical; }
+
+    /* خيارات الحضور (Checkbox Style) */
+    .rsvp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+    }
+
+    .rsvp-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .rsvp-option input {
+      accent-color: var(--gold);
+      width: 16px;
+      height: 16px;
+    }
+
+    .rsvp-option.active {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.14);
+    }
+
+    .file-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* ===== كلمات الضيوف ===== */
+    .wishes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .wish-card {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .wish-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .wish-name { font-weight: 800; color: var(--gold-light); font-size: 0.95rem; }
+    .wish-badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-light);
+    }
+    .wish-text { font-size: 0.9rem; color: #e4e4e7; }
+
+    /* ===== معرض الصور ===== */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 10px;
+    }
+
+    .gallery-item {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
       overflow: hidden;
-      border-radius: 20px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      background: #181920;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .gallery-item:hover img { transform: scale(1.05); }
+
+    .gallery-caption {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.8));
+      padding: 14px 8px 6px;
+      font-size: 0.75rem;
+      color: #fff;
+    }
+
+    /* Lightbox */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    #lightbox img {
+      max-width: 100%;
+      max-height: 85vh;
+      border-radius: 12px;
+    }
+
+    /* ===== الخريطة ===== */
+    .map-wrap {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--surface-border);
+      aspect-ratio: 16 / 9;
+      min-height: 220px;
+      margin-top: 10px;
     }
 
     .map-wrap iframe {
       width: 100%;
-      height: 300px;
+      height: 100%;
       border: 0;
-      display: block;
     }
 
-    .map-address {
-      padding: 17px;
-      background: var(--card);
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    /* Form */
-
-    .guest-form {
-      background: var(--card);
-      padding: 23px;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      text-align: right;
-    }
-
-    .field { margin-bottom: 17px; }
-
-    .field label {
-      display: block;
-      margin-bottom: 7px;
-      color: var(--gold);
-      font-size: 13px;
-    }
-
-    .field input, .field textarea {
-      width: 100%;
-      border: 1px solid var(--border);
-      background: #170e15;
-      color: white;
-      border-radius: 10px;
-      padding: 12px;
-      outline: none;
-      min-width: 0;
-    }
-
-    .field textarea {
-      resize: vertical;
-      min-height: 100px;
-    }
-
-    .field input:focus, .field textarea:focus {
-      border-color: var(--gold);
-    }
-
-    .attendance-options {
-      display: grid;
-      gap: 9px;
-    }
-
-    .attendance-option {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #170e15;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .attendance-option input {
-      accent-color: var(--gold);
-      width: 17px;
-      height: 17px;
-    }
-
-    .upload-box {
-      border: 1px dashed var(--gold);
-      border-radius: 12px;
-      padding: 20px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .upload-box input { max-width: 100%; }
-
-    #previews {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    #previews img {
-      width: 100%;
-      aspect-ratio: 1;
-      object-fit: cover;
-      border-radius: 10px;
-    }
-
-    .submit-btn {
-      width: 100%;
-      margin-top: 10px;
-    }
-
-    .submit-btn:disabled {
-      opacity: .5;
-      cursor: wait;
-    }
-
-    #status {
-      text-align: center;
-      font-size: 13px;
-      margin-top: 12px;
-      color: var(--gold);
-    }
-
-    /* Guestbook */
-
-    .guest-list {
-      display: grid;
-      gap: 13px;
-      text-align: right;
-    }
-
-    .guest-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 17px;
-      border-radius: 15px;
-      overflow: hidden;
-    }
-
-    .guest-name {
-      color: var(--gold);
-      font-weight: 700;
-    }
-
-    .guest-message {
-      color: var(--cream);
-      font-size: 14px;
-      margin: 10px 0;
-      overflow-wrap: anywhere;
-    }
-
-    .guest-attendance {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .guest-photos {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .guest-photos img {
-      width: 100%;
-      height: 160px;
-      object-fit: cover;
-      border-radius: 10px;
-      background: #170e15;
-    }
-
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 25px;
-    }
-
-    footer {
-      text-align: center;
-      padding: 35px 10px;
-      color: var(--muted);
-      font-size: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .music-control {
-      position: fixed;
-      bottom: 15px;
-      left: 15px;
-      z-index: 10;
-      background: var(--gold);
-      color: #24151f;
-      border: 0;
-      border-radius: 50%;
-      width: 45px;
-      height: 45px;
-      font-size: 19px;
-    }
-
-    @keyframes appear {
-      from { opacity: 0; transform: translateY(25px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes pulse {
-      50% { transform: scale(1.2); }
-    }
-
-    @keyframes float {
-      50% { transform: translateY(-25px) rotate(15deg); }
-    }
-
-    @media (max-width: 380px) {
-      .container { width: calc(100% - 24px); }
-      .section { padding: 55px 0; }
-      .details-grid { gap: 8px; }
-      .detail-card { padding: 16px 7px; }
-      .guest-form { padding: 15px; }
-      .countdown { gap: 6px; }
-      .time-box { padding: 12px 3px; }
-      .map-wrap iframe { height: 230px; }
-      .guest-photos img { height: 115px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
-        scroll-behavior: auto !important;
-      }
+    /* تحسينات للشاشات الصغيرة جداً (4 بوصة / 320px) */
+    @media (max-width: 360px) {
+      .container { padding: 10px 8px 70px; }
+      .card { padding: 12px; border-radius: 12px; }
+      .countdown { gap: 4px; }
+      .tl-item { flex-direction: column; gap: 2px; }
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
-
 <body>
 
-  <div id="intro">
-    <div class="intro-content">
-      <div class="intro-small">YOU ARE INVITED TO</div>
-      <div class="intro-names">
-        أحمد <span class="intro-heart">♥</span> ندى
-      </div>
-      <p>بكل الحب، يسعدنا مشاركتكم أجمل لحظاتنا</p>
-      <br>
-      <button class="open-btn" onclick="openInvitation()">
-        افتح دعوتك ♥
-      </button>
-    </div>
+  <!-- ملف الصوت (في نفس الفولدر) -->
+  <audio id="bg-audio" src="1.mp3" loop preload="auto"></audio>
+
+  <!-- زر كتم/تشغيل الصوت -->
+  <button id="audio-toggle" title="تشغيل / كتم الصوت">🔊</button>
+
+  <!-- الشاشة الافتتاحية -->
+  <div id="intro-screen">
+    <div class="intro-ring">💍</div>
+    <h1 class="intro-title">خطوبة أحمد وندى</h1>
+    <p class="intro-sub">الجمعة 15 يناير 2027 • شبرا مصر</p>
+    <button class="btn-gold" id="enter-btn">افتح الدعوة ✨</button>
   </div>
 
-  <audio id="music" loop preload="none"></audio>
-
-  <button class="music-control" id="musicBtn"
-    onclick="toggleMusic()" aria-label="تشغيل أو إيقاف الموسيقى">
-    ♪
-  </button>
-
-  <header class="hero">
-    <span class="floating" style="top:15%;right:10%">✦</span>
-    <span class="floating" style="top:35%;left:8%">♥</span>
-    <span class="floating" style="bottom:15%;right:15%">✧</span>
-
-    <div class="hero-content container">
-      <div class="hero-label">بِسْمِ الْمَوَدَّةِ وَالْمَحَبَّةِ</div>
-      <h1>أحمد <span class="gold">♥</span> ندى</h1>
-      <div class="hero-line"></div>
-      <div class="hero-date" id="eventDate"></div>
-      <p>حكاية جديدة تبدأ، ونتمنى أن تكونوا جزءاً منها</p>
-      <p class="gold">يسعدنا حضوركم ومشاركتكم فرحتنا</p>
-    </div>
-  </header>
-
-  <main>
-
-    <section class="section container">
-      <h2 class="section-title">الوقت المتبقي ♥</h2>
-      <p class="section-sub">كل لحظة تقربنا من يومنا الجميل</p>
+  <main class="container">
+    <!-- الهيرو + العداد -->
+    <section class="card hero">
+      <span class="badge">دعوة خاصة • نموذج عرض</span>
+      <h1>خطوبة أحمد وندى</h1>
+      <p class="date-text">يوم 15 / 1 / 2027 — نتشرف بحضوركم لمشاركتنا فرحتنا</p>
 
       <div class="countdown" id="countdown">
-        <div class="time-box"><strong>--</strong><span>يوم</span></div>
-        <div class="time-box"><strong>--</strong><span>ساعة</span></div>
-        <div class="time-box"><strong>--</strong><span>دقيقة</span></div>
-        <div class="time-box"><strong>--</strong><span>ثانية</span></div>
+        <div class="cd-box"><div class="cd-num" id="cd-days">00</div><div class="cd-label">يوم</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-hours">00</div><div class="cd-label">ساعة</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-mins">00</div><div class="cd-label">دقيقة</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-secs">00</div><div class="cd-label">ثانية</div></div>
       </div>
     </section>
 
-    <section class="section container">
-      <h2 class="section-title">تفاصيل يومنا</h2>
-      <p class="section-sub">كل التفاصيل التي تحتاجون معرفتها</p>
-
-      <div class="details-grid">
-        <div class="detail-card">
-          <div class="detail-icon">📅</div>
-          <h3>التاريخ</h3>
-          <p>الجمعة 15 يناير 2027</p>
+    <!-- تفاصيل الحدث -->
+    <section class="card">
+      <h2 class="section-title">📅 برنامج وتفاصيل الحفلة</h2>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-time">17:00</div>
+          <div class="tl-text"><strong>استقبال الضيوف والترحيب</strong><span>بداية التجمع والتصوير التذكاري مع العائلة والأصدقاء</span></div>
         </div>
-
-        <div class="detail-card">
-          <div class="detail-icon">📸</div>
-          <h3>التصوير</h3>
-          <p>6:00 مساءً</p>
+        <div class="tl-item">
+          <div class="tl-time">18:00</div>
+          <div class="tl-text"><strong>سيشن التصوير الرئيسي</strong><span>تصوير العروسين داخل القاعة ومشاركة اللقطات</span></div>
         </div>
-
-        <div class="detail-card">
-          <div class="detail-icon">💍</div>
-          <h3>بداية الحفلة</h3>
-          <p>7:00 مساءً</p>
+        <div class="tl-item">
+          <div class="tl-time">19:30</div>
+          <div class="tl-text"><strong>بداية الحفلة والزفة</strong><span>تقديم الدبل، فقرات الاحتفال، والرقص</span></div>
         </div>
-
-        <div class="detail-card">
-          <div class="detail-icon">🎉</div>
-          <h3>نهاية الحفلة</h3>
-          <p>11:00 مساءً</p>
+        <div class="tl-item">
+          <div class="tl-time">23:00</div>
+          <div class="tl-text"><strong>ختام اليوم</strong><span>نشكركم على حضوركم الجميل ونتمنى لكم طريق السلامة</span></div>
         </div>
       </div>
     </section>
 
-    <section class="section container">
-      <h2 class="section-title">مكان الحفلة</h2>
-      <p class="section-sub">مستنيينكم تنورونا</p>
-
+    <!-- المكان والخريطة -->
+    <section class="card">
+      <h2 class="section-title">📍 مكان الحفلة</h2>
+      <p style="color: var(--muted); font-size: 0.94rem;">
+        شبرا مصر — عند محطة مترو الخلفاوي — عمارة 7
+      </p>
       <div class="map-wrap">
         <iframe
-          title="موقع الحفلة"
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
-          src="https://maps.google.com/maps?q=محطة%20مترو%20الخلفاوي%20شبرا%20مصر&t=&z=15&ie=UTF8&iwloc=&output=embed">
+          src="https://www.google.com/maps?q=محطة+مترو+الخلفاوي+شبرا+مصر&output=embed">
         </iframe>
-
-        <div class="map-address">
-          📍 شبرا مصر - محطة مترو الخلفاوي - عمارة 7
-          <br><br>
-          <a target="_blank" rel="noopener"
-             style="color:var(--gold)"
-             href="https://www.google.com/maps/search/?api=1&query=محطة+مترو+الخلفاوي+شبرا+مصر">
-             افتح الاتجاهات على Google Maps ←
-          </a>
-        </div>
       </div>
     </section>
 
-    <section class="section container">
-      <h2 class="section-title">سيب لنا ذكرى جميلة ♥</h2>
-      <p class="section-sub">
-        شاركنا فرحتنا بكلمة حلوة أو صورة تفضل ذكرى بينا
-      </p>
-
-      <form class="guest-form" id="guestForm"
-        onsubmit="sendGuest(event)">
-
-        <div class="field">
-          <label for="guestName">اسمك إيه؟</label>
-          <input id="guestName" maxlength="80"
-            placeholder="اكتب اسمك هنا..." required>
+    <!-- نموذج المشاركة ورفع الصور -->
+    <section class="card">
+      <h2 class="section-title">✍️ سجل حضورك وسيب كلمة وصور</h2>
+      <form id="guest-form">
+        <div class="form-group">
+          <label class="field-label" for="guest-name">الاسم</label>
+          <input type="text" id="guest-name" placeholder="اكتب اسمك هنا" required />
         </div>
 
-        <div class="field">
-          <label for="guestMessage">كلمة لأحمد وندى ❤️</label>
-          <textarea id="guestMessage" maxlength="500"
-            placeholder="اكتب تهنئتك أو كلمة من قلبك..."
-            required></textarea>
-        </div>
-
-        <div class="field">
-          <label>هتشرفونا في الحفلة؟</label>
-
-          <div class="attendance-options">
-            <label class="attendance-option">
-              <input type="radio" name="attendance"
-                value="جاي 100%" required>
-              جاي 100% ❤️
+        <div class="form-group">
+          <label class="field-label">تأكيد الحضور</label>
+          <div class="rsvp-grid" id="rsvp-grid">
+            <label class="rsvp-option active">
+              <input type="checkbox" name="rsvp" value="جاي 100%" checked />
+              <span>جاي 100% ✅</span>
             </label>
-
-            <label class="attendance-option">
-              <input type="radio" name="attendance"
-                value="هحاول أجي">
-              هحاول أجي 😊
+            <label class="rsvp-option">
+              <input type="checkbox" name="rsvp" value="هحاول أجي" />
+              <span>هحاول أجي 🤞</span>
             </label>
-
-            <label class="attendance-option">
-              <input type="radio" name="attendance"
-                value="للأسف مش هقدر أجي">
-              للأسف مش هقدر أجي
+            <label class="rsvp-option">
+              <input type="checkbox" name="rsvp" value="للأسف مش هقدر أجي" />
+              <span>للأسف مش هقدر أجي ❌</span>
             </label>
           </div>
         </div>
 
-        <div class="field">
-          <label for="photos">ارفع صور معانا (صورتين بحد أقصى)</label>
-
-          <div class="upload-box">
-            <p>📷 اختار صورة أو صورتين من جهازك</p>
-            <input type="file" id="photos"
-              accept="image/jpeg,image/png,image/webp"
-              multiple>
-            <div id="previews"></div>
-            <p>يتم تصغير الصور قبل رفعها لتوفير الوقت.</p>
-          </div>
+        <div class="form-group">
+          <label class="field-label" for="guest-msg">كلمة حلوة لأحمد وندى</label>
+          <textarea id="guest-msg" placeholder="اكتب تهنئتك أو كلمتك ليهم..." required></textarea>
         </div>
 
-        <button class="submit-btn" id="submitBtn" type="submit">
-          إرسال التهنئة ❤️
-        </button>
+        <div class="form-group">
+          <label class="field-label" for="guest-images">ارفع صورة أو صورتين (اختياري)</label>
+          <input type="file" id="guest-images" accept="image/*" multiple />
+          <div class="file-note">الحد الأقصى صورتين (بيتم ضغطهم تلقائياً عشان الرفع يبقى سريع)</div>
+        </div>
 
-        <div id="status" role="status"></div>
+        <button type="submit" class="btn-gold" id="submit-btn" style="width: 100%;">إرسال المشاركة 🚀</button>
+        <div class="status-msg" id="status-msg"></div>
       </form>
     </section>
 
-    <section class="section container">
-      <h2 class="section-title">كلمات من أحبابنا</h2>
-      <p class="section-sub">كل كلمة منكم بتسعدنا</p>
-      <div class="guest-list" id="guestList">
-        <div class="empty">جاري تحميل التهاني...</div>
+    <!-- كلمات الضيوف -->
+    <section class="card">
+      <h2 class="section-title">💌 كلمات الضيوف</h2>
+      <div class="wishes-grid" id="wishes-list">
+        <p style="color: var(--muted); font-size: 0.9rem;">جاري تحميل الكلمات...</p>
       </div>
     </section>
 
-    <section class="section container">
-      <h2 class="section-title">ذكرياتنا معاكم 📸</h2>
-      <p class="section-sub">صور شاركها أصحابنا في يومنا</p>
-      <div class="guest-list" id="photoGallery"></div>
+    <!-- ألبوم الصور -->
+    <section class="card">
+      <h2 class="section-title">📸 ألبوم صور الحدث</h2>
+      <div class="gallery-grid" id="gallery-list">
+        <p style="color: var(--muted); font-size: 0.9rem;">جاري تحميل الصور...</p>
+      </div>
     </section>
-
   </main>
 
-  <footer>
-    أحمد ♥ ندى
-    <br>
-    صُنعت هذه اللحظات بالحب
-  </footer>
+  <!-- Lightbox لعرض الصور بالحجم الكامل -->
+  <div id="lightbox" onclick="this.style.display='none'">
+    <img id="lightbox-img" src="" alt="صورة مكبرة" />
+  </div>
 
-<script>
-  let appData = null;
-  let selectedFiles = [];
+  <script>
+    // ضع رابط الـ Web App بتاعك هنا بعد ما تعمل Deploy في Apps Script
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz3av4aP4iKs7yrmZZGXr-T-GiNje-sGdmR6kySDPIRg1Vj9ThYpeMCsTDqrQ-gd8A/exec';
 
-  const $ = id => document.getElementById(id);
+    // ===== شاشة الدخول + الصوت =====
+    const intro = document.getElementById('intro-screen');
+    const enterBtn = document.getElementById('enter-btn');
+    const audio = document.getElementById('bg-audio');
+    const audioToggle = document.getElementById('audio-toggle');
 
-  function openInvitation() {
-    $('intro').classList.add('closed');
-    if (appData?.musicUrl) {
-      $('music').src = appData.musicUrl;
-      $('music').play().then(() => {
-        $('musicBtn').textContent = '♫';
-      }).catch(() => {});
-    }
-  }
-
-  function toggleMusic() {
-    const music = $('music');
-
-    if (!music.src && appData?.musicUrl) {
-      music.src = appData.musicUrl;
-    }
-
-    if (music.paused) {
-      music.play().then(() => {
-        $('musicBtn').textContent = '♫';
-      }).catch(() => {
-        $('status').textContent = 'تعذر تشغيل الموسيقى.';
+    enterBtn.addEventListener('click', () => {
+      intro.classList.add('hide');
+      audioToggle.style.display = 'flex';
+      audio.play().catch(() => {
+        audioToggle.textContent = '🔇';
       });
-    } else {
-      music.pause();
-      $('musicBtn').textContent = '♪';
+    });
+
+    audioToggle.addEventListener('click', () => {
+      if (audio.paused) {
+        audio.play();
+        audioToggle.textContent = '🔊';
+      } else {
+        audio.pause();
+        audioToggle.textContent = '🔇';
+      }
+    });
+
+    // ===== العداد التنازلي (15 يناير 2027 الساعة 17:00) =====
+    const targetDate = new Date('2027-01-15T17:00:00+02:00').getTime();
+    function updateCountdown() {
+      const now = Date.now();
+      let diff = targetDate - now;
+      if (diff < 0) diff = 0;
+
+      const days  = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins  = Math.floor((diff / (1000 * 60)) % 60);
+      const secs  = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cd-days').textContent  = String(days).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cd-mins').textContent  = String(mins).padStart(2, '0');
+      document.getElementById('cd-secs').textContent  = String(secs).padStart(2, '0');
     }
-  }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
 
-  function startCountdown(date) {
-    const target = new Date(date).getTime();
+    // ===== تحويل الـ Checkboxes لاختيار واحد فقط =====
+    const rsvpInputs = document.querySelectorAll('input[name="rsvp"]');
+    rsvpInputs.forEach(input => {
+      input.addEventListener('change', () => {
+        rsvpInputs.forEach(i => {
+          i.checked = (i === input);
+          i.closest('.rsvp-option').classList.toggle('active', i.checked);
+        });
+      });
+    });
 
-    function update() {
-      const diff = target - Date.now();
+    // ===== ضغط الصور قبل الرفع عشان السرعة =====
+    function compressImage(file, maxWidth = 1000, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, maxWidth / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve({
+              data: canvas.toDataURL('image/jpeg', quality),
+              ext: 'jpg'
+            });
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
 
-      if (diff <= 0) {
-        $('countdown').innerHTML =
-          '<div class="time-box" style="grid-column:1/-1">' +
-          '<strong>بدأ يومنا الجميل ❤️</strong></div>';
+    // ===== جلب الكلمات والصور من الشيت =====
+    async function loadEntries() {
+      const wishesEl = document.getElementById('wishes-list');
+      const galleryEl = document.getElementById('gallery-list');
+
+      if (!SCRIPT_URL || SCRIPT_URL === 'YOUR_WEB_APP_URL') {
+        wishesEl.innerHTML = '<p style="color:#f3dc8a;font-size:0.9rem;">اضف رابط الـ Web App في SCRIPT_URL لعرض البيانات.</p>';
+        galleryEl.innerHTML = '';
         return;
       }
 
-      const values = [
-        Math.floor(diff / 86400000),
-        Math.floor(diff / 3600000) % 24,
-        Math.floor(diff / 60000) % 60,
-        Math.floor(diff / 1000) % 60
-      ];
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
 
-      $('countdown').innerHTML = values.map((v, i) =>
-        `<div class="time-box">
-          <strong>${v}</strong>
-          <span>${['يوم','ساعة','دقيقة','ثانية'][i]}</span>
-        </div>`
-      ).join('');
-    }
+        const entries = json.entries || [];
+        wishesEl.innerHTML = '';
+        galleryEl.innerHTML = '';
 
-    update();
-    setInterval(update, 1000);
-  }
+        let imgCount = 0;
 
-  function renderGuests(guests) {
-    const list = $('guestList');
-    const gallery = $('photoGallery');
+        entries.forEach(item => {
+          // كارت الكلمة
+          const wCard = document.createElement('div');
+          wCard.className = 'wish-card';
+          wCard.innerHTML = `
+            <div class="wish-header">
+              <span class="wish-name">${escapeHtml(item.name)}</span>
+              ${item.status ? `<span class="wish-badge">${escapeHtml(item.status)}</span>` : ''}
+            </div>
+            <p class="wish-text">${escapeHtml(item.message)}</p>
+          `;
+          wishesEl.appendChild(wCard);
 
-    list.innerHTML = '';
-    gallery.innerHTML = '';
-
-    if (!guests.length) {
-      list.innerHTML =
-        '<div class="empty">لسه مستنيين أول تهنئة ❤️</div>';
-      return;
-    }
-
-    guests.forEach(g => {
-      const card = document.createElement('article');
-      card.className = 'guest-card';
-
-      const name = document.createElement('div');
-      name.className = 'guest-name';
-      name.textContent = '❤️ ' + g.name;
-
-      const message = document.createElement('div');
-      message.className = 'guest-message';
-      message.textContent = g.message;
-
-      const attendance = document.createElement('div');
-      attendance.className = 'guest-attendance';
-      attendance.textContent = 'الحضور: ' + g.attendance;
-
-      card.append(name, message, attendance);
-      list.appendChild(card);
-
-      [g.image1, g.image2].filter(Boolean).forEach(url => {
-        const img = document.createElement('img');
-        img.src = url;
-        img.alt = 'صورة شاركها ' + g.name;
-        img.loading = 'lazy';
-
-        const photo = document.createElement('article');
-        photo.className = 'guest-card';
-        photo.appendChild(img);
-
-        const label = document.createElement('div');
-        label.className = 'guest-name';
-        label.textContent = 'من ذكريات ' + g.name;
-        photo.appendChild(label);
-
-        gallery.appendChild(photo);
-      });
-    });
-  }
-
-  $('photos').addEventListener('change', event => {
-    const files = [...event.target.files];
-
-    if (files.length > 2) {
-      $('status').textContent = 'اختار صورتين فقط بحد أقصى.';
-      event.target.value = '';
-      selectedFiles = [];
-      $('previews').innerHTML = '';
-      return;
-    }
-
-    selectedFiles = files;
-    $('previews').innerHTML = '';
-
-    files.forEach(file => {
-      if (!file.type.startsWith('image/')) return;
-
-      const img = document.createElement('img');
-      img.alt = 'معاينة الصورة';
-      img.src = URL.createObjectURL(file);
-      $('previews').appendChild(img);
-    });
-  });
-
-  function compressImage(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-
-      reader.onload = () => {
-        const img = new Image();
-
-        img.onload = () => {
-          const max = 1400;
-          const scale = Math.min(1, max / Math.max(img.width, img.height));
-
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-          resolve({
-            mimeType: 'image/jpeg',
-            base64: canvas.toDataURL('image/jpeg', .78).split(',')[1]
+          // الصور
+          [item.img1, item.img2].forEach(url => {
+            if (!url) return;
+            imgCount++;
+            const gItem = document.createElement('div');
+            gItem.className = 'gallery-item';
+            gItem.innerHTML = `
+              <img src="${url}" loading="lazy" alt="صورة من ${escapeHtml(item.name)}" />
+              <div class="gallery-caption">${escapeHtml(item.name)}</div>
+            `;
+            gItem.addEventListener('click', () => {
+              document.getElementById('lightbox-img').src = url;
+              document.getElementById('lightbox').style.display = 'flex';
+            });
+            galleryEl.appendChild(gItem);
           });
-        };
+        });
 
-        img.onerror = reject;
-        img.src = reader.result;
-      };
-
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  }
-
-  async function sendGuest(event) {
-    event.preventDefault();
-
-    const btn = $('submitBtn');
-    const status = $('status');
-
-    const attendance = document.querySelector(
-      'input[name="attendance"]:checked'
-    );
-
-    if (!attendance) {
-      status.textContent = 'اختار حالة الحضور أولاً.';
-      return;
+        if (entries.length === 0) {
+          wishesEl.innerHTML = '<p style="color:var(--muted);font-size:0.9rem;">كن أول من يترك كلمة حلوة لأحمد وندى!</p>';
+        }
+        if (imgCount === 0) {
+          galleryEl.innerHTML = '<p style="color:var(--muted);font-size:0.9rem;">لا توجد صور مرفوعة بعد.</p>';
+        }
+      } catch (err) {
+        wishesEl.innerHTML = '<p style="color:#f87171;font-size:0.9rem;">تعذر تحميل البيانات حالياً.</p>';
+      }
     }
 
-    btn.disabled = true;
-    btn.textContent = 'جاري إرسال التهنئة...';
-    status.textContent = 'بنجهز بياناتك وصورك ❤️';
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
 
-    try {
-      const images = [];
+    // ===== إرسال الفورم =====
+    document.getElementById('guest-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submit-btn');
+      const statusEl = document.getElementById('status-msg');
+      const name = document.getElementById('guest-name').value.trim();
+      const message = document.getElementById('guest-msg').value.trim();
+      const checkedRsvp = document.querySelector('input[name="rsvp"]:checked');
+      const status = checkedRsvp ? checkedRsvp.value : 'جاي 100%';
+      const files = Array.from(document.getElementById('guest-images').files).slice(0, 2);
 
-      for (const file of selectedFiles) {
-        images.push(await compressImage(file));
+      if (!SCRIPT_URL || SCRIPT_URL === 'YOUR_WEB_APP_URL') {
+        statusEl.style.color = '#f87171';
+        statusEl.textContent = 'من فضلك ضع رابط SCRIPT_URL أولاً.';
+        return;
       }
 
-      const data = {
-        name: $('guestName').value.trim(),
-        message: $('guestMessage').value.trim(),
-        attendance: attendance.value,
-        images: images
-      };
+      btn.disabled = true;
+      btn.textContent = 'جاري الرفع والحفظ...';
+      statusEl.textContent = '';
 
-      google.script.run
-        .withSuccessHandler(result => {
-          status.textContent = result.message;
-          $('guestForm').reset();
-          $('previews').innerHTML = '';
-          selectedFiles = [];
-          btn.disabled = false;
-          btn.textContent = 'إرسال التهنئة ❤️';
-          loadData();
-        })
-        .withFailureHandler(error => {
-          status.textContent = error.message || 'حصل خطأ، حاول مرة تانية.';
-          btn.disabled = false;
-          btn.textContent = 'إرسال التهنئة ❤️';
-        })
-        .submitGuest(data);
-
-    } catch (error) {
-      status.textContent = 'تعذر تجهيز الصور. حاول بصور أخرى.';
-      btn.disabled = false;
-      btn.textContent = 'إرسال التهنئة ❤️';
-    }
-  }
-
-  function loadData() {
-    google.script.run
-      .withSuccessHandler(data => {
-        appData = data;
-
-        $('eventDate').textContent =
-          new Date(data.event.date).toLocaleDateString('ar-EG', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric'
-          });
-
-        startCountdown(data.event.date);
-        renderGuests(data.guests || []);
-
-        if (data.musicUrl && $('music').src === '') {
-          $('music').src = data.musicUrl;
+      try {
+        const images = [];
+        for (const f of files) {
+          images.push(await compressImage(f));
         }
-      })
-      .withFailureHandler(error => {
-        $('guestList').textContent =
-          'تعذر تحميل البيانات. حاول تحديث الصفحة.';
-      })
-      .getAppData();
-  }
 
-  loadData();
-</script>
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors', // مهم لتفادي مشاكل CORS مع Apps Script
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, status, message, images })
+        });
 
+        statusEl.style.color = '#4ade80';
+        statusEl.textContent = 'تم إرسال مشاركتك بنجاح! شكراً ليك ✨';
+        e.target.reset();
+        rsvpInputs[0].checked = true;
+        rsvpInputs.forEach((i, idx) => i.closest('.rsvp-option').classList.toggle('active', idx === 0));
+
+        // تحديث المعرض والكلمات بعد ثانية
+        setTimeout(loadEntries, 1500);
+      } catch (err) {
+        statusEl.style.color = '#f87171';
+        statusEl.textContent = 'حصل خطأ أثناء الإرسال، حاول مرة تانية.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'إرسال المشاركة 🚀';
+      }
+    });
+
+    loadEntries();
+  </script>
 </body>
 </html>
